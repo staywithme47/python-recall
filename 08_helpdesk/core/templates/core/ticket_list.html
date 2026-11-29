@@ -1,0 +1,54 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+    <h2>
+        {% if user.profile.is_agent %}
+            Все заявки (Режим Агента)
+        {% else %}
+            Мои заявки
+        {% endif %}
+    </h2>
+
+    <a href="#" class="btn btn-success">Создать заявку</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Тема</th>
+                    <th>Статус</th>
+                    <th>Приоритет</th>
+                    <th>Автор</th>
+                    <th>Дата</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ticket in tickets %}
+                <tr>
+                    <td>
+                        <a href="#" class="text-decoration-non fw-bold">{{ticket.title}}</a>
+                    </td>
+                    <td>{% if ticket.status == 'NEW' %}
+                        <span class="badge bg-primary" {{ticket.get_status_display}}</span>
+                        {% else %}
+                        <span class="badge bg-success">{{ticket.get_status_display}}</span>
+                        {% endif%}
+                    </td>
+                    <td>{{ticket.created_by.username}}</td>
+                    <td>{{ticket.created_at|date:"d.m.Y H:i"}}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center py-4 text-muted">
+                        Заявок пока нет. Хорошего дня! </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
