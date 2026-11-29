@@ -1,0 +1,73 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+  <div class="mt-4">
+    <a href="{% url 'ticket_list' %}" class="btn btn-sm btn-outline-secondary mb-3">← Назад к списку</a>
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h2 class="card-title">{{ ticket.title }}</h2>
+
+        <!-- Заменили p на div для корректной верстки -->
+        <div class="text-muted mb-3">
+          Автор: <strong>{{ ticket.created_by.username }}</strong> |
+          Создано: {{ ticket.created_at|date:"d.m.Y H:i" }} |
+          Статус: <span class="badge bg-primary">{{ ticket.get_status_display }}</span>
+
+          {% if ticket.assigned_to %}
+             | Назначен: <strong>{{ ticket.assigned_to.username }}</strong>
+          {% endif %}
+
+          <!-- Блок для агента -->
+          {% if user.profile.is_agent %}
+            <div class="mt-3">
+              {% if ticket.status == 'NEW' %}
+                <form action="{% url 'take_ticket' ticket.id %}" method="POST" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-warning">Взять в работу</button>
+                </form>
+              {% endif %}
+
+              {% if ticket.status == 'IN_PROGRESS' %}
+                <form action="{% url 'close_ticket' ticket.id %}" method="POST" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-success">Закрыть заявку</button>
+                </form>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+
+        <hr>
+        <p class="card-text">{{ ticket.description }}</p>
+      </div>
+    </div>
+
+    <h3 class="mb-3 border-bottom pb-2">Комментарии <span class="badge bg-secondary">{{ comments|length }}</span></h3>
+
+    {% for comment in comments %}
+      <div class="card mb-2 shadow-sm border-start border-4 border-primary">
+        <div class="card-body py-2">
+          <strong>{{ comment.author.username }}</strong>
+          <small class="text-muted">({{ comment.created_at|date:"d.m.Y H:i" }})</small>
+          <p class="mb-0 mt-1">{{ comment.text }}</p>
+        </div>
+      </div>
+    {% empty %}
+      <div class="alert alert-light text-center text-muted fst-italic border" role="alert">
+        Комментариев пока нет. Будьте первым, кто ответит!
+      </div>
+    {% endfor %}
+
+    <div class="card mb-3 shadow-sm mt-4">
+      <div class="card-body">
+        <h5>Добавить комментарий</h5>
+        <form method="POST" action="{% url 'add_comment' ticket.id %}">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <button type="submit" class="btn btn-primary">Отправить</button>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}

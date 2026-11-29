@@ -1,8 +1,10 @@
-from django.db.models import Model
-from django.shortcuts import render, redirect
+from django.http.response import HttpResponseForbidden
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from .models import Ticket
-from .forms import TicketForm
+
+
+from .models import Ticket, Comment
+from .forms import TicketForm, CommentForm
 
 @login_required
 def ticket_list(request):
@@ -33,4 +35,67 @@ def ticket_create(request):
         }
 
     return render(request, 'core/ticket_form.html', context)
+
+
+@login_required
+def ticket_detail(request, ticket_id):
+    ticket = get_object_or_404(Ticket, id=ticket_id)
+
+    is_agent = getattr(request.user.profile, 'is_agent', False) if hasattr(request.user, 'profile') else False
+
+    if not is_agent and ticket.created_by != request.user:
+        return redirect('ticket_list')
+
+    comments = ticket.comments.all().order_by('created_at')
+    form = CommentForm()
+
+    context = {
+        'ticket' : ticket,
+        'comments' : comments,
+        'form' : form,
+    }
+    return render(request, 'core/ticket_detail.html', context)
+
+
+@login_required
+def add_comment(request, ticket_id):
+    ticket = get_object_or_404(Ticket, id=ticket_id)
+    if request.method == 'POST':
+        form = CommentForm(request.POST)
+        if form.is_valid():
+            comment = form.save(commit=False)
+            comment.ticket = ticket
+            comment.author = request.user
+            comment.save()
+
+    return redirect('ticket_detail', ticket_id=ticket.id)
+
+
+@login_required
+def take_ticket(request, ticket_id):
+    ticket =get_object_or_404(Ticket, id=ticket_id)
+    is_agent = getattr(request.user.profile, 'is_agent', False) if hasattr(request.user, 'profile') else False
+
+    if not is_agent:
+        return HttpResponseForbidden("У вас нет прав для этого действия")
+
+    if request.method == 'POST':
+        ticket.assigned_to = request.user
+        ticket.status = 'IN_PROGRESS'
+        ticket.save()
+    return redirect('ticket_detail', ticket_id=ticket.id)
+
+@login_required
+def close_ticket(request, ticket_id):
+    ticket = get_object_or_404(Ticket, id=ticket_id)
+    is_agent = getattr(request.user.profile, 'is_agent', False) if hasattr(request.user, 'profile') else False
+
+    if not is_agent:
+        return HttpResponseForbidden("У вас нет прав для этого действия")
+
+    if request.method == 'POST':
+        ticket.status = 'CLOSED'
+        ticket.save()
+
+    return redirect('ticket_detail', ticket_id=ticket.id)
 

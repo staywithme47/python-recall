@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import Ticket
+from .models import Ticket, Comment
 
 class TicketForm(forms.ModelForm):
     class Meta:
@@ -13,3 +13,11 @@ class TicketForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
             field.widget.attrs['class'] = 'form-control'
+
+class CommentForm(forms.ModelForm):
+    class Meta:
+        model = Comment
+        fields = ['text']
+        widgets = {
+            'text' : forms.Textarea(attrs={'class': 'form-control', 'rows':3, 'placeholder': 'Напишите ваш комментарий...'}),
+        }

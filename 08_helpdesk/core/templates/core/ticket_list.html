@@ -31,7 +31,7 @@
                 <tr>
                     <!-- 1. Тема -->
                     <td>
-                        <a href="#" class="text-decoration-none fw-bold">{{ ticket.title }}</a>
+                        <a href="{% url 'ticket_detail' ticket.id %}" class="text-decoration-none fw-bold">{{ ticket.title }}</a>
                     </td>
 
                     <!-- 2. Статус -->
