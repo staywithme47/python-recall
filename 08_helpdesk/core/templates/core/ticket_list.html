@@ -11,7 +11,7 @@
         {% endif %}
     </h2>
 
-    <a href="#" class="btn btn-success">Создать заявку</a>
+    <a href="{% url 'ticket_create' %}" class="btn btn-success">Создать заявку</a>
 </div>
 
 <div class="card shadow-sm">
@@ -29,22 +29,44 @@
             <tbody>
                 {% for ticket in tickets %}
                 <tr>
+                    <!-- 1. Тема -->
                     <td>
-                        <a href="#" class="text-decoration-non fw-bold">{{ticket.title}}</a>
+                        <a href="#" class="text-decoration-none fw-bold">{{ ticket.title }}</a>
                     </td>
-                    <td>{% if ticket.status == 'NEW' %}
-                        <span class="badge bg-primary" {{ticket.get_status_display}}</span>
+
+                    <!-- 2. Статус -->
+                    <td>
+                        {% if ticket.status == 'NEW' %}
+                            <span class="badge bg-primary">{{ ticket.get_status_display }}</span>
+                        {% elif ticket.status == 'IN_PROGRESS' %}
+                            <span class="badge bg-warning text-dark">{{ ticket.get_status_display }}</span>
                         {% else %}
-                        <span class="badge bg-success">{{ticket.get_status_display}}</span>
-                        {% endif%}
+                            <span class="badge bg-success">{{ ticket.get_status_display }}</span>
+                        {% endif %}
                     </td>
-                    <td>{{ticket.created_by.username}}</td>
-                    <td>{{ticket.created_at|date:"d.m.Y H:i"}}</td>
+
+                    <!-- 3. Приоритет (ВОТ ЕГО НЕ ХВАТАЛО!) -->
+                    <td>
+                        {% if ticket.priority == 'HIGH' %}
+                            <span class="badge bg-danger">{{ ticket.get_priority_display }}</span>
+                        {% elif ticket.priority == 'MEDIUM' %}
+                            <span class="badge bg-info text-dark">{{ ticket.get_priority_display }}</span>
+                        {% else %}
+                            <span class="badge bg-secondary">{{ ticket.get_priority_display }}</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- 4. Автор -->
+                    <td>{{ ticket.created_by.username }}</td>
+
+                    <!-- 5. Дата -->
+                    <td>{{ ticket.created_at|date:"d.m.Y H:i" }}</td>
                 </tr>
                 {% empty %}
                 <tr>
                     <td colspan="5" class="text-center py-4 text-muted">
-                        Заявок пока нет. Хорошего дня! </td>
+                        Заявок пока нет. Хорошего дня! 🎉
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>
