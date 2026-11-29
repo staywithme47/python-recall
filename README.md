@@ -29,7 +29,7 @@
 
 Что демонстрирует: Работа с классами, словарями, файлами (сохранение/загрузка прогресса), игровой цикл.
 
-Ссылка: https://github.com/staywithme47/python-recall/tree/main/07_django_project
+Ссылка: https://github.com/staywithme47/python-recall/tree/main/05_exchange_project
 
 🎫 Helpdesk (Система техподдержки)
 Веб-приложение для создания и обработки заявок с разделением ролей (клиент/агент).
