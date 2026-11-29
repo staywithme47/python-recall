@@ -8,11 +8,20 @@ from .forms import TicketForm, CommentForm
 
 @login_required
 def ticket_list(request):
+    query = request.GET.get('q', '')
+    status_filter= request.GET.get('status', '')
     if request.user.profile.is_agent or request.user.is_superuser:
-        tickets = Ticket.objects.all().order_by('-created_at')
-
+        tickets = Ticket.objects.all()
     else:
-        tickets = Ticket.objects.filter(created_by=request.user).order_by('-created_at')
+        tickets = Ticket.objects.filter(created_by=request.user)
+
+    if query:
+        tickets = tickets.filter(title__icontains=query)
+
+    if status_filter:
+        tickets = tickets.filter(status=status_filter)
+
+    tickets = tickets.order_by('-created_at')
 
     return render(request, 'core/ticket_list.html', {'tickets':tickets})
 
@@ -98,4 +107,20 @@ def close_ticket(request, ticket_id):
         ticket.save()
 
     return redirect('ticket_detail', ticket_id=ticket.id)
+
+
+@login_required
+def dashboard(request):
+    total = Ticket.objects.all().count()
+    new_count = Ticket.objects.filter(status='NEW').count()
+    in_progress_count = Ticket.objects.filter(status='IN_PROGRESS').count()
+    closed_count = Ticket.objects.filter(status='CLOSED').count()
+
+    context = {
+        'total' : total,
+        'new' : new_count,
+        'in_progress' : in_progress_count,
+        'closed' : closed_count
+    }
+    return render(request, 'core/dashboard.html', context)
 

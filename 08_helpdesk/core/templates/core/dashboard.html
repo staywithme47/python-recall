@@ -1,0 +1,51 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="mt-4">
+    <h2 class="mb-4">Дашборд агента</h2>
+
+
+    <div class="row">
+        <!-- 1 -->
+        <div class="col-md-3">
+            <div class="card text-center mb-3 bg-primary text-white shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Всего заявок</h5>
+                    <h2 class="display-4 fw-bold">{{ total }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2 -->
+        <div class="col-md-3">
+            <div class="card text-center mb-3 bg-info text-dark shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Новые</h5>
+                    <h2 class="display-4 fw-bold">{{ new }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3 -->
+        <div class="col-md-3">
+            <div class="card text-center mb-3 bg-warning text-dark shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">В работе</h5>
+                    <h2 class="display-4 fw-bold">{{ in_progress }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4 -->
+        <div class="col-md-3">
+            <div class="card text-center mb-3 bg-success text-white shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Закрытые</h5>
+                    <h2 class="display-4 fw-bold">{{ closed }}</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

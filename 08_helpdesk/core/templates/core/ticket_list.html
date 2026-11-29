@@ -13,6 +13,18 @@
 
     <a href="{% url 'ticket_create' %}" class="btn btn-success">Создать заявку</a>
 </div>
+    <form method="GET" class="mb-4">
+    <div class="input-group">
+        <input type="text" name="q" class="form-control" placeholder="Поиск по теме..." value="{{ request.GET.q }}">
+        <select name="status" class="form-select">
+            <option value="">Все статусы</option>
+            <option value="NEW" {% if request.GET.status == 'NEW' %}selected{% endif %}>Новые</option>
+            <option value="IN_PROGRESS" {% if request.GET.status == 'IN_PROGRESS' %}selected{% endif %}>В работе</option>
+            <option value="CLOSED" {% if request.GET.status == 'CLOSED' %}selected{% endif %}>Закрытые</option>
+        </select>
+        <button class="btn btn-outline-primary" type="submit">Найти</button>
+    </div>
+    </form>
 
 <div class="card shadow-sm">
     <div class="card-body p-0">
