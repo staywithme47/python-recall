@@ -1,5 +1,6 @@
 from django import forms
-
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.models import User
 from .models import Ticket, Comment
 
 class TicketForm(forms.ModelForm):
@@ -21,3 +22,17 @@ class CommentForm(forms.ModelForm):
         widgets = {
             'text' : forms.Textarea(attrs={'class': 'form-control', 'rows':3, 'placeholder': 'Напишите ваш комментарий...'}),
         }
+
+
+
+
+class RegisterForm(UserCreationForm):
+    class Meta:
+        model = User
+        fields = ('username',)
+
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            for field in self.fields.values():
+                field.widget.attrs['class'] = 'form-control'
+

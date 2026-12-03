@@ -1,10 +1,11 @@
 from django.http.response import HttpResponseForbidden
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-
+from django.contrib.auth import login
 
 from .models import Ticket, Comment
-from .forms import TicketForm, CommentForm
+from .forms import TicketForm, CommentForm, RegisterForm
+
 
 @login_required
 def ticket_list(request):
@@ -124,3 +125,17 @@ def dashboard(request):
     }
     return render(request, 'core/dashboard.html', context)
 
+
+def register(request):
+    if request.method == "POST":
+        form = RegisterForm(request.POST)
+
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            redirect('ticket_list')
+
+    if request.method == "GET":
+        form = RegisterForm()
+
+    return render(request, 'core/register.html', {'form': form})
