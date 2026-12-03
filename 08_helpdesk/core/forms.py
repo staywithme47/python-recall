@@ -18,9 +18,10 @@ class TicketForm(forms.ModelForm):
 class CommentForm(forms.ModelForm):
     class Meta:
         model = Comment
-        fields = ['text']
+        fields = ['text', 'attachment']
         widgets = {
             'text' : forms.Textarea(attrs={'class': 'form-control', 'rows':3, 'placeholder': 'Напишите ваш комментарий...'}),
+            'attachment': forms.ClearableFileInput(attrs={'class': 'form-control'}),
         }
 
 

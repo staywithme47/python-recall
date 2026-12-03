@@ -32,7 +32,7 @@ class Comment(models.Model):
     author = models.ForeignKey(User, on_delete=models.CASCADE)
     text = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
-
+    attachment = models.FileField(upload_to='attachments/', blank=True, null=True)
 
     def __str__(self) -> str:
         return f"Комментарий от {self.author.username}."

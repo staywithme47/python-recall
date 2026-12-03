@@ -51,6 +51,11 @@
           <strong>{{ comment.author.username }}</strong>
           <small class="text-muted">({{ comment.created_at|date:"d.m.Y H:i" }})</small>
           <p class="mb-0 mt-1">{{ comment.text }}</p>
+          {% if comment.attachment %}
+            <div class="mt-2">
+              <a href="{{comment.attachment.url}}" target="_blank">📎 Прикрепленный файл</a>
+            </div>
+          {% endif %}
         </div>
       </div>
     {% empty %}
@@ -62,7 +67,7 @@
     <div class="card mb-3 shadow-sm mt-4">
       <div class="card-body">
         <h5>Добавить комментарий</h5>
-        <form method="POST" action="{% url 'add_comment' ticket.id %}">
+        <form method="POST" action="{% url 'add_comment' ticket.id %}" enctype="multipart/form-data">
           {% csrf_token %}
           {{ form.as_p }}
           <button type="submit" class="btn btn-primary">Отправить</button>
