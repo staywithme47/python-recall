@@ -25,6 +25,7 @@ urlpatterns = [
     path('login/', auth_views.LoginView.as_view(template_name = 'core/login.html'), name='login'),
     path('logout/', auth_views.LogoutView.as_view(next_page='ticket_list'), name='logout'),
     path('', include('core.urls')),
+    path('api/', include('core.api_urls')),
 
 ]
 
